@@ -1,0 +1,182 @@
+####################################################################
+#  注册登录接口测试（IDEA / WebStorm 可直接点左侧绿色箭头运行）
+#
+#  用法：
+#    1. 先启动 AuthApplication（端口 8090）
+#    2. 按顺序点每条请求左边的 ▶
+#    3. 第 1 条返回的 token，复制粘贴到下面的 @adminToken
+#    4. 再点第 2 条，观察「带令牌」和「不带令牌」的区别
+#
+#  没有 IDEA 也可以用 curl，每条请求下面都附了 curl 命令
+####################################################################
+
+@host = http://localhost:8080
+
+# 登录成功后把返回的 token 粘到这里（很长的一串，以 eyJ 开头）
+@adminToken = eyJhbGciOiJIUzI1NiJ9.eyJuYW1lIjoi6LaF57qn566h55CG5ZGYIiwiaWQiOjEsInR5cGUiOiJhZG1pbiIsInVzZXJuYW1lIjoiYWRtaW4iLCJpYXQiOjE3OTYwOTEyMjQsImV4cCI6MTc5NjY5NjAyNH0.cjkMQHOXVphS_doSIZGi1LJeCevYyf4djN9R-BAD6Z4
+@userToken = 请替换成用户登录返回的token
+
+
+### 1. 管理端登录 —— 账号密码正确
+POST {{host}}/admin/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "123456"
+}
+
+# curl:
+# curl -X POST http://localhost:8080/admin/login -H "Content-Type: application/json" -d "{\"username\":\"admin\",\"password\":\"123456\"}"
+
+
+### 2. 管理端登录 —— 密码错误
+# 期望：code=0，msg=账号或密码错误
+POST {{host}}/admin/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "wrong"
+}
+
+
+### 3. 管理端登录 —— 账号不存在
+# 期望：code=0，msg 同样是「账号或密码错误」
+# ★ 对比第 2 条：两条错误信息一模一样，这就是防「账号枚举」
+POST {{host}}/admin/login
+Content-Type: application/json
+
+{
+  "username": "notexist",
+  "password": "123456"
+}
+
+
+### 4. 管理端登录 —— 账号被停用
+# 期望：code=0，msg=该账号已被禁用，请联系管理员
+# 说明：密码是对的，但 status=0，卡在第三道关卡
+POST {{host}}/admin/login
+Content-Type: application/json
+
+{
+  "username": "disabled",
+  "password": "123456"
+}
+
+
+### 5. 查当前登录人 —— 带令牌
+# 期望：code=1，返回 admin 的信息
+GET {{host}}/admin/info
+token: {{adminToken}}
+
+
+### 6. 查当前登录人 —— 不带令牌
+# 期望：code=401，msg=登录已失效，请重新登录
+# ★ 注意：HTTP 状态码是 200，401 在响应体的 code 字段里
+GET {{host}}/admin/info
+
+
+### 7. 查当前登录人 —— 用用户端令牌冒充管理端
+# 期望：code=401
+# ★ 这就是双密钥隔离：签名用的是 user-secret，管理端用 admin-secret 验，必然失败
+GET {{host}}/admin/info
+token: {{userToken}}
+
+
+### 8. 新增管理端账号（管理端的「注册」）
+# 期望：code=1，账号创建成功
+POST {{host}}/admin/employee
+Content-Type: application/json
+token: {{adminToken}}
+
+{
+  "username": "wangwu",
+  "password": "123456",
+  "name": "王五",
+  "phone": "13800000002",
+  "role": "EMPLOYEE"
+}
+
+
+### 9. 再新增一次同名账号
+# 期望：code=0，msg=账号已存在，请更换
+# ★ 这次是应用层 countByUsername 拦住的
+POST {{host}}/admin/employee
+Content-Type: application/json
+token: {{adminToken}}
+
+{
+  "username": "wangwu",
+  "password": "123456",
+  "name": "王五2",
+  "phone": "13800000003"
+}
+
+
+### 10. 修改密码 —— 原密码错误
+# 期望：code=0，msg=原密码不正确
+PUT {{host}}/admin/password
+Content-Type: application/json
+token: {{adminToken}}
+
+{
+  "oldPassword": "wrong",
+  "newPassword": "654321"
+}
+
+
+### 11. 用户端发验证码
+# 期望：code=1，演示环境直接把验证码 123456 返回
+POST {{host}}/user/sendCode?phone=13800001111
+
+
+### 12. 用户端发验证码 —— 手机号格式错误
+# 期望：code=0，msg=手机号格式不正确
+POST {{host}}/user/sendCode?phone=12345
+
+
+### 13. 用户端登录 —— 第一次（自动注册）
+# 期望：code=1，msg=欢迎新用户，已自动注册，isNewUser=true
+POST {{host}}/user/login
+Content-Type: application/json
+
+{
+  "phone": "13800001111",
+  "code": "621232"
+}
+
+
+### 14. 用户端登录 —— 第二次（同一个手机号）
+# 期望：code=1，msg=登录成功，isNewUser=false
+# ★ 对比第 13 条：同一个接口，第一次是注册，第二次是登录
+POST {{host}}/user/login
+Content-Type: application/json
+
+{
+  "phone": "13800001111",
+  "code": "123456"
+}
+
+
+### 15. 用户端登录 —— 验证码错误
+# 期望：code=0，msg=验证码不正确
+POST {{host}}/user/login
+Content-Type: application/json
+
+{
+  "phone": "13800001111",
+  "code": "000000"
+}
+
+
+### 16. 查当前用户 —— 带用户令牌
+# 期望：code=1，返回手机号和昵称
+GET {{host}}/user/info
+token: {{userToken}}
+
+
+### 17. 查当前用户 —— 用管理端令牌冒充用户端
+# 期望：code=401
+GET {{host}}/user/info
+token: {{adminToken}}

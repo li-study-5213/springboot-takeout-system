@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  namespace 必须是 Mapper 接口的全限定名，MyBatis 靠它把 SQL 和接口绑定起来。
+  每条语句的 id 对应接口里的方法名。
+-->
+<mapper namespace="com.shiguang.takeout.mapper.EmployeeMapper">
+
+    <!-- 登录第一步：按账号查人。查不到返回 null -->
+    <select id="getByUsername" resultType="com.shiguang.takeout.entity.Employee">
+        select * from employee where username = #{username}
+    </select>
+
+    <select id="getById" resultType="com.shiguang.takeout.entity.Employee">
+        select * from employee where id = #{id}
+    </select>
+
+    <!--
+      新增账号。
+      useGeneratedKeys="true" keyProperty="id"：插入后把自增主键回填到 employee.id，
+      这样 service 里紧接着就能拿到新账号的 id。
+    -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into employee (username, password, name, phone, role, status, create_time, update_time)
+        values (#{username}, #{password}, #{name}, #{phone}, #{role}, #{status}, now(), now())
+    </insert>
+
+    <!--
+      动态更新：<set> 会自动去掉多余的逗号，<if> 只在字段有值时才拼进 SQL。
+      改密码时只传 id + password，其它字段不会被动到。
+    -->
+    <update id="update">
+        update employee
+        <set>
+            <if test="password != null and password != ''">password = #{password},</if>
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="role != null and role != ''">role = #{role},</if>
+            <if test="status != null">status = #{status},</if>
+            update_time = now()
+        </set>
+        where id = #{id}
+    </update>
+
+    <!-- 账号查重：excludeId 用于「修改时排除自己」 -->
+    <select id="countByUsername" resultType="int">
+        select count(*) from employee
+        where username = #{username}
+        <if test="excludeId != null">and id != #{excludeId}</if>
+    </select>
+</mapper>

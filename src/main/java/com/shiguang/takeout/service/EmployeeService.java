@@ -2,6 +2,8 @@ package com.shiguang.takeout.service;
 
 import com.shiguang.takeout.common.BusinessException;
 import com.shiguang.takeout.common.JwtUtil;
+import com.shiguang.takeout.common.Result;
+import com.shiguang.takeout.common.ResultCode;
 import com.shiguang.takeout.dto.AdminLoginDTO;
 import com.shiguang.takeout.dto.EmployeeSaveDTO;
 import com.shiguang.takeout.dto.PasswordDTO;
@@ -55,8 +57,11 @@ public class EmployeeService {
      * 如果 ① 提示「账号不存在」、② 提示「密码错误」，攻击者就能靠报错差异
      * 一个个试出哪些账号是真实存在的（这叫「账号枚举」）。
      */
-    public AdminLoginVO login(AdminLoginDTO dto) {
-        // ① 查账号。trim() 去掉用户误输入的首尾空格
+    public Result<AdminLoginVO> login(AdminLoginDTO dto) {
+        // ① 用户名为空 → code 400
+        if (dto.getUsername() == null || dto.getUsername().trim().isEmpty()) {
+            return Result.error(ResultCode.USERNAME_EMPTY.getCode(), ResultCode.USERNAME_EMPTY.getMsg());
+        }
         String username = dto.getUsername().trim();
 
         // ⓪ 检查账号是否被锁定：5 分钟内连续失败 5 次则锁定
@@ -66,16 +71,14 @@ public class EmployeeService {
         }
 
         Employee employee = employeeMapper.getByUsername(username);
-        if (employee == null) {
-            // 账号不存在也记录失败，防止攻击者用不存在的账号探测
-            recordFail(username);
-            throw new BusinessException("账号或密码错误");
-        }
 
-        // ② 校验密码：不是解密比对，而是把明文再算一遍哈希，比较结果
-        if (!passwordEncoder.matches(dto.getPassword(), employee.getPassword())) {
+        // ② 账号不存在或密码不正确 → code 4001
+        //    两种情况返回同一文案，防止攻击者靠报错差异探测真实账号（账号枚举）
+        if (employee == null
+                || dto.getPassword() == null
+                || !passwordEncoder.matches(dto.getPassword(), employee.getPassword())) {
             recordFail(username);
-            throw new BusinessException("账号或密码错误");
+            return Result.error(ResultCode.PASSWORD_ERROR.getCode(), ResultCode.PASSWORD_ERROR.getMsg());
         }
 
         // ③ 校验状态：密码对了，但账号可能已被管理员停用
@@ -88,7 +91,9 @@ public class EmployeeService {
 
         // ④ 签发令牌。用管理端密钥签名，用户端接口验不过
         String token = jwtUtil.createAdminToken(employee.getId(), employee.getUsername(), employee.getName());
-        return new AdminLoginVO(token, employee.getId(), employee.getUsername(), employee.getName(), employee.getRole());
+        AdminLoginVO vo = new AdminLoginVO(token, employee.getId(), employee.getUsername(), employee.getName(), employee.getRole());
+        // 校验全部通过 → code 200，携带 token
+        return Result.success(ResultCode.SUCCESS.getCode(), ResultCode.SUCCESS.getMsg(), vo);
     }
 
     /**

@@ -44,6 +44,17 @@ public class Result<T> implements Serializable {
         return r;
     }
 
+    /**
+     * 指定状态码的成功响应（用于自定义成功码，如 200）
+     */
+    public static <T> Result<T> success(Integer code, String msg, T data) {
+        Result<T> r = new Result<>();
+        r.code = code;
+        r.msg = msg;
+        r.data = data;
+        return r;
+    }
+
     public static <T> Result<T> error(String msg) {
         Result<T> r = new Result<>();
         r.code = 0;

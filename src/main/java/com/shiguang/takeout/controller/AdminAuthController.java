@@ -32,12 +32,12 @@ public class AdminAuthController {
     /**
      * 登录
      *
-     * @Valid 触发 AdminLoginDTO 上的 @NotBlank 校验，
-     *        不通过会抛异常，被 GlobalExceptionHandler 接住转成 Result.error。
+     * 不再使用 @Valid：用户名为空要返回 code 400，而不是被 @NotBlank 抛异常后返回 code 0。
+     * 参数校验下沉到 service，由 service 按状态码返回 Result。
      */
     @PostMapping("/login")
-    public Result<AdminLoginVO> login(@RequestBody @Valid AdminLoginDTO dto) {
-        return Result.success("登录成功", employeeService.login(dto));
+    public Result<AdminLoginVO> login(@RequestBody AdminLoginDTO dto) {
+        return employeeService.login(dto);
     }
 
     /**

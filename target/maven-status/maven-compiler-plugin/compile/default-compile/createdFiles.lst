@@ -18,6 +18,7 @@ com\shiguang\takeout\vo\AdminLoginVO.class
 com\shiguang\takeout\entity\Employee.class
 com\shiguang\takeout\dto\UserLoginDTO.class
 com\shiguang\takeout\common\BaseContext.class
+com\shiguang\takeout\common\ResultCode.class
 com\shiguang\takeout\vo\UserLoginVO.class
 com\shiguang\takeout\config\JacksonConfig.class
 com\shiguang\takeout\mapper\EmployeeMapper.class

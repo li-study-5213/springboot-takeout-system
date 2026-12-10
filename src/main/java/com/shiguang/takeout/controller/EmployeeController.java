@@ -2,12 +2,10 @@ package com.shiguang.takeout.controller;
 
 import com.shiguang.takeout.common.Result;
 import com.shiguang.takeout.dto.EmployeeSaveDTO;
+import com.shiguang.takeout.entity.Employee;
 import com.shiguang.takeout.service.EmployeeService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * 管理端账号创建接口
@@ -45,5 +43,12 @@ public class EmployeeController {
     public Result<Void> save(@RequestBody EmployeeSaveDTO dto) {
         employeeService.save(dto);
         return Result.success("账号创建成功", null);
+    }
+
+    /**根据ID查询*/
+    @GetMapping("/employee/{id}")
+    public Result<Employee> getById(
+            @PathVariable("id") Long id){
+        return Result.success(employeeService.getById(id));
     }
 }

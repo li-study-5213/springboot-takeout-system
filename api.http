@@ -13,7 +13,7 @@
 @host = http://localhost:8080
 
 # 登录成功后把返回的 token 粘到这里（很长的一串，以 eyJ 开头）
-@adminToken = eyJhbGciOiJIUzI1NiJ9.eyJuYW1lIjoi6LaF57qn566h55CG5ZGYIiwiaWQiOjEsInR5cGUiOiJhZG1pbiIsInVzZXJuYW1lIjoiYWRtaW4iLCJpYXQiOjE3OTYwOTEyMjQsImV4cCI6MTc5NjY5NjAyNH0.cjkMQHOXVphS_doSIZGi1LJeCevYyf4djN9R-BAD6Z4
+@adminToken = eyJhbGciOiJIUzI1NiJ9.eyJuYW1lIjoi6LaF57qn566h55CG5ZGYIiwiaWQiOjEsInR5cGUiOiJhZG1pbiIsInVzZXJuYW1lIjoiYWRtaW4iLCJpYXQiOjE3OTY4Njk3NDUsImV4cCI6MTc5NzQ3NDU0NX0.iJ3t4-KU-KMrbm3hgjd35wuSEmuIzpli6xD-SZNRYs4
 @userToken = 请替换成用户登录返回的token
 
 
@@ -180,3 +180,9 @@ token: {{userToken}}
 # 期望：code=401
 GET {{host}}/user/info
 token: {{adminToken}}
+
+
+### 18.根据ID查询员工信息
+GET http://localhost:8080/admin/employee/4
+token: {{adminToken}}
+

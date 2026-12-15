@@ -49,4 +49,26 @@
         where username = #{username}
         <if test="excludeId != null">and id != #{excludeId}</if>
     </select>
+    <select id="list" resultType="com.shiguang.takeout.entity.Employee">
+        select * from employee
+        <where>
+            <if test="name != null and name != ''">
+                and name like concat('%', #{name}, '%')
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+        </where>
+        order by id
+    </select>
+    <!-- 批量停用员工 -->
+    <update id="batchUpdateStatus">
+        update employee
+        set status = #{status}
+        where id in
+        <foreach collection="ids" item="item" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </update>
+
 </mapper>

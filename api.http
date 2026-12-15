@@ -13,7 +13,7 @@
 @host = http://localhost:8080
 
 # 登录成功后把返回的 token 粘到这里（很长的一串，以 eyJ 开头）
-@adminToken = eyJhbGciOiJIUzI1NiJ9.eyJuYW1lIjoi6LaF57qn566h55CG5ZGYIiwiaWQiOjEsInR5cGUiOiJhZG1pbiIsInVzZXJuYW1lIjoiYWRtaW4iLCJpYXQiOjE3OTY4Njk3NDUsImV4cCI6MTc5NzQ3NDU0NX0.iJ3t4-KU-KMrbm3hgjd35wuSEmuIzpli6xD-SZNRYs4
+@adminToken = eyJhbGciOiJIUzI1NiJ9.eyJuYW1lIjoi6LaF57qn566h55CG5ZGYIiwiaWQiOjEsInR5cGUiOiJhZG1pbiIsInVzZXJuYW1lIjoiYWRtaW4iLCJpYXQiOjE3OTczMDI3OTgsImV4cCI6MTc5NzkwNzU5OH0.qsQ4KM25waSifC1kKIj88SxQTTwyNixZx9DQREp8sI8
 @userToken = 请替换成用户登录返回的token
 
 
@@ -185,4 +185,32 @@ token: {{adminToken}}
 ### 18.根据ID查询员工信息
 GET http://localhost:8080/admin/employee/4
 token: {{adminToken}}
+
+### 19. 根据ID查询员工（复用你这条，给你统一放好）
+GET {{host}}/admin/employee/4
+token: {{adminToken}}
+
+### 20. 员工列表查询：全部员工
+GET {{host}}/admin/employees
+token: {{adminToken}}
+
+### 21. 员工列表查询：只按姓名模糊查询
+GET {{host}}/admin/employees?name=王
+token: {{adminToken}}
+
+### 22. 员工列表查询：只按状态筛选（1启用，0停用）
+GET {{host}}/admin/employees?status=1
+token: {{adminToken}}
+
+### 23. 员工列表查询：姓名 + 状态 同时筛选
+GET {{host}}/admin/employees?name=王&status=1
+token: {{adminToken}}
+
+### 24. 批量停用员工
+PUT {{host}}/admin/employees/disable
+Content-Type: application/json
+token: {{adminToken}}
+
+[2,3]
+
 

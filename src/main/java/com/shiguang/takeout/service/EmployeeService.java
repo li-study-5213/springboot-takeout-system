@@ -15,6 +15,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -210,4 +211,19 @@ public class EmployeeService {
         update.setPassword(passwordEncoder.encode(dto.getNewPassword()));
         employeeMapper.update(update);
     }
+
+    /**
+     * 条件查询员工列表：姓名模糊 + 状态筛选
+     */
+    public List<Employee> list(String name, Integer status) {
+        return employeeMapper.list(name, status);
+    }
+
+    /**
+     * 批量停用员工，status 设置为 0
+     */
+    public void batchDisable(List<Long> ids) {
+        employeeMapper.batchUpdateStatus(ids, 0);
+    }
+
 }

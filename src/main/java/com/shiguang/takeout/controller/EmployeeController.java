@@ -7,6 +7,8 @@ import com.shiguang.takeout.service.EmployeeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 /**
  * 管理端账号创建接口
  *
@@ -26,16 +28,16 @@ public class EmployeeController {
 
     /**
      * 新增员工账号
-     *
+     * <p>
      * 请求体示例：
      * {
-     *   "username": "wangwu",
-     *   "password": "123456",
-     *   "name": "王五",
-     *   "phone": "13800000002",
-     *   "role": "EMPLOYEE"
+     * "username": "wangwu",
+     * "password": "123456",
+     * "name": "王五",
+     * "phone": "13800000002",
+     * "role": "EMPLOYEE"
      * }
-     *
+     * <p>
      * 用 EmployeeSaveDTO 接参而非 Employee：前端无法传 id / status 等字段，
      * 防止越权提升角色或篡改已有账号。
      */
@@ -45,10 +47,36 @@ public class EmployeeController {
         return Result.success("账号创建成功", null);
     }
 
-    /**根据ID查询*/
+    /**
+     * 根据ID查询
+     */
     @GetMapping("/employee/{id}")
     public Result<Employee> getById(
-            @PathVariable("id") Long id){
+            @PathVariable("id") Long id) {
         return Result.success(employeeService.getById(id));
     }
+
+    /**
+     * @param name
+     * @param status
+     * @return
+     */
+    @GetMapping("/employees")
+    public Result<List<Employee>> list(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) Integer status
+    ) {
+        List<Employee> data = employeeService.list(name, status);
+        return Result.success(data);
+    }
+
+    /**
+     * 批量停用员工
+     */
+    @PutMapping("/employees/disable")
+    public Result<Void> batchDisable(@RequestBody List<Long> ids) {
+        employeeService.batchDisable(ids);
+        return Result.success();
+    }
+
 }

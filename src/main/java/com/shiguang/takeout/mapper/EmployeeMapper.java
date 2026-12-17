@@ -46,7 +46,7 @@ public interface EmployeeMapper {
      */
     List<Employee> list(@Param("name") String name, @Param("status") Integer status);
 
-    void batchUpdateStatus(@Param("ids") List<Long> ids, @Param("status") Integer status);
+    int batchUpdateStatus(@Param("ids") List<Long> ids, @Param("status") Integer status);
 }
 
 

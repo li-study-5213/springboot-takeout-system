@@ -68,4 +68,6 @@ public class Result<T> implements Serializable {
         r.msg = msg;
         return r;
     }
+
+
 }

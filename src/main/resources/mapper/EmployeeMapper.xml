@@ -67,7 +67,7 @@
         set status = #{status}
         where id in
         <foreach collection="ids" item="item" open="(" separator="," close=")">
-            #{item}
+            #{id}
         </foreach>
     </update>
 
